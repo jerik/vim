@@ -1,4 +1,4 @@
-"	VIM Konfiguration Datei
+﻿"	VIM Konfiguration Datei
 "	jerik
 
 "	Villeicht interessant:
@@ -126,7 +126,12 @@ filetype plugin on
 
 "	Swapfiles nicht ins gleich verzeichnis schreiben, sondern in ein spezielles
 if has( "win32" )
-	set dir=C:\swps
+	"set dir=C:\swps
+	set dir=C:\devel\swps "work
+	set gfn=Consolas:h10:cANSI " # @todo jerik should be a font that works on OSX/Linux
+	cd $USERPROFILE
+" Fullscreen when opening vim # for winwos
+	au GUIEnter * simalt ~x
 elseif has("macunix")
 	set dir=/usr/local/swps
 else
@@ -214,9 +219,33 @@ Plug 'kien/ctrlp.vim'
 Plug 'davidhalter/jedi-vim'
 Plug 'ervandew/supertab'
 Plug 'Townk/vim-autoclose'
+Plug 'nvie/vim-flake8'
+Plug 'tpope/vim-commentary'
 "Plug 'krisajenkins/vim-pipe' "# 2019-10-01 not usefull for python"
 ""Plug 'tpope/vim-fugitive'  "# 2019-10-01 not working, get errors, cannot execute :Git"
 call plug#end()
 
 " TODO @todo vim-airline # Needs the powerline fonts, installed. Does not work out of the box
 
+" 20191022 to get jedi-vim to run 
+set pythonthreedll=python38.dll
+
+" Nerdtree like setup of netrw
+" https://shapeshed.com/vim-netrw/
+" :Ex, :Sex, :Vex = current, horizontal split, vertical split window
+" remove banner; Toggle with "I"
+let g:netrw_banner = 0
+" Listing style. Cycle through styles with "i"
+let g:netrw_liststyle = 3
+
+" open in 1, 2, 3, 4 = new horizontal, new vertical split, new tab, previous
+" window
+let g:netrw_browse_split = 4
+let g:netrw_altv = 1
+" Set witdht of the directory explorer
+let g:netrw_winsize = 25
+" open when starting with vim; do I need that?
+"augroup ProjectDrawer
+"  	autocmd!
+"	autocmd VimEnter * :Vexplore
+"augroup END

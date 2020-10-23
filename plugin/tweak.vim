@@ -117,9 +117,12 @@ nmap <M-d> "+dd
 
 " For a better workspace logfiles 
 iab ato		@todo
+iab ata		@todo anforderung
+iab atu		@todo uat
 iab atn 	@todo-next
 iab atw		@todo-wait
 iab atc 	@todo-changes
+iab atb 	@todo bug
 iab tb		@thinkbox
 "iab atp		@todo :prototyp
 iab <expr> heu strftime("=%Y%m%d")
@@ -192,7 +195,7 @@ nmap ,f <ESC>:call FindCurrentLine()<CR>
 
 if has( "win32" )
 	:let g:tempfile = "~/AppData/Local/Temp/Journal-VIC777C.tmp"
-	:let g:journal="~\workspace\logs\Journal.log"
+	:let g:journal="~/documents/logs/Journal.log"
 endif
 
 " call with arguments next, wait, 
@@ -243,9 +246,16 @@ endfunction
 function! Nextv2Todos(  )
 	:exe 'e ' . g:tempfile
 	:1,$d
-	:silent r ! /Users/jerik/sbin/todo-wait.py
+	":silent r ! /Users/jerik/sbin/todo-wait.py
+	":silent r ! /Users/erik.heinz/bin/todo-wait.py
+	:silent r ! /Users/u130429/bin/todo-wait.py
 	:g/^/m0		
 	:sort
+	" added for windows
+	:execute "normal gg" 
+	" https://stackoverflow.com/a/21277670/1933185
+	:put =readfile(expand('~\documents\logs\Journal.log'))[1:22]
+	" end added
 	:exe 'w! ' . g:tempfile
 	:set cursorline
 	:syn match String "-next"
@@ -256,17 +266,25 @@ function! Nextv2Todos(  )
 endfunction
 
 function! FindCurrentLine()
-	:let line = getline('.')
+	let line = getline('.')
 	" try to get rid of / in the line, as this causes problems when finding
 	" the line in the journal
-	" This is done, because I set the search register manually
+	" This is done, because I set the search register manually, with @/
 	" http://vim.wikia.com/wiki/Searching_for_expressions_which_include_slashes
-	:let part = strpart( line, 30 )
-	""let @/ = line
-	" get only a part of the line to work with adjusted todo-waits
-	let @/ = part
-	:exe 'e ' . g:journal
-	:normal n
+	" get only a part of the line to work with ,o-screen and journal-screen
+	let words = split(line)  " default spliting with ' '
+	if match(words, ']') == 1  " find ] in words (=list) and return the element position
+		let match_pos = match(line, ']')  " find the postion of ] in the line
+		let cut_pos = match_pos + 2
+	else
+		let cut_pos = match(line, ' ') + 1  " find the first space position
+	endif
+
+	let @/ = strpart(line, cut_pos)
+
+	echo g:journal
+	exe 'e ' . g:journal
+	normal n
 endfunction
 
 ""command! -nargs=1 Todo :call Todo("<args>")  
