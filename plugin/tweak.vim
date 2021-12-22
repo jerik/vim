@@ -76,8 +76,8 @@ command! Sandbox call MyVimFiles( "sandbox" )
 command! Tweak call MyVimFiles( "tweak" )
 command! Myhelp call MyVimFiles( "myhelp" )
 
-imap ;; <ESC>:normal A;<CR>:w<CR>
-nmap ;; <ESC>:normal A;<CR>:w<CR>
+"imap ;; <ESC>:normal A;<CR>:w<CR>
+"nmap ;; <ESC>:normal A;<CR>:w<CR>
 
 "	001201:  Deleting text in normal mode
 "	using the BackSpace and Delete keys:
@@ -156,6 +156,10 @@ iab <expr> nwe strftime("%%%Y%m%d", localtime(  ) + ( 7*24*3600 ))
 " 	mainly used to format lists that I take via copy/paste into vim
 :command! List :'<,'>s/\w/- &
 
+" jerik 20211124
+" remove empty lines
+:command! RmEmptyLines :g/^\s*$/d
+
 " um mit project_notes besser zu arbeiten
 ""nmap ,d <ESC>:s/@todo-next/@done/<CR>:w<CR>
 " replaces no every variation of @todo*"
@@ -174,7 +178,6 @@ nmap ,a <ESC>:call ToDo( "past" )<CR>
 "nmap ,d <ESC>:s/@todo.\{-} /@done /<CR>:w<CR>
 nmap ,n <ESC>:s/@todo/@todo-next/<CR>:w<CR>
 nmap ,t <ESC>:call NewTodos()<CR>
-nmap ,l <ESC>:Log<CR>
 nmap ,u <ESC>:call NextTodos()<CR>
 nmap ,o <ESC>:call Nextv2Todos()<CR>
 nmap ,f <ESC>:call FindCurrentLine()<CR>
@@ -183,11 +186,11 @@ nmap ,f <ESC>:call FindCurrentLine()<CR>
 " zusammenbaut...
 
 " Not used
-:command! Issue :e ..\log\issue.log
-:command! Lessons :e ..\log\lessons_learned.log
-:command! Decisions :e ..\log\decisions.log
-:command! Notes :e ..\log\project_notes.log
-:command! Com :e ..\plan\communication.plan
+":command! Issue :e ..\log\issue.log
+":command! Lessons :e ..\log\lessons_learned.log
+":command! Decisions :e ..\log\decisions.log
+":command! Notes :e ..\log\project_notes.log
+":command! Com :e ..\plan\communication.plan
 
 " global variable, needs to be referenced with prefix g: in function
 :let tempfile = "~/Library/Journal-VIC777C.tmp"
@@ -197,6 +200,61 @@ if has( "win32" )
 	:let g:tempfile = "~/AppData/Local/Temp/Journal-VIC777C.tmp"
 	:let g:journal="~/documents/logs/Journal.log"
 endif
+
+nmap ,j <ESC>:exe 'e ' . g:journal<CR>
+
+function! FilterTodo(pattern)
+" http://stackoverflow.com/a/26214054/1933185
+" function! foo( ... )
+" ... means, the function accept variable amount of parameters 0-n
+" a:0 is the amount of parameters
+" a:1 is the first parameter, a:2 is the second...
+
+	exe 'e ' . g:tempfile
+	" delete all existing lines, see
+	" https://alvinalexander.com/linux-unix/vi-vim-delete-all-lines-how
+	1,$d
+	"":r ~/Dropbox/Journal.txt
+	exe 'r ' . g:journal
+	" filter todos
+	" clear ald highlight pattern, as we are perhaps in the same buffer
+	exe 'match none'
+	exe 'silent v/^@todo/d'
+	" filter pattern
+	exe 'silent v/' . a:pattern . '/d'
+	" https://stackoverflow.com/a/68076805/1933185
+	" highlight the search pattern
+	if a:pattern != "."
+		exe 'match Search /\c' . a:pattern . '/'
+	endif
+	exe 'w'
+	set cursorline
+
+endfunction
+:command! -nargs=1 Todo :call FilterTodo("<args>")  
+
+function! FilterJournal(pattern)
+" http://stackoverflow.com/a/26214054/1933185
+" function! foo( ... )
+" ... means, the function accept variable amount of parameters 0-n
+" a:0 is the amount of parameters
+" a:1 is the first parameter, a:2 is the second...
+
+	exe 'e ' . g:tempfile
+	" delete all existing lines, see
+	" https://alvinalexander.com/linux-unix/vi-vim-delete-all-lines-how
+	1,$d
+	"":r ~/Dropbox/Journal.txt
+	exe 'r ' . g:journal
+	exe 'silent v/' . a:pattern . '/d'
+	" https://stackoverflow.com/a/68076805/1933185
+	" highlight the search pattern
+	exe 'match Search /\c' . a:pattern . '/'
+	exe 'w'
+	set cursorline
+
+endfunction
+:command! -nargs=1 Fijo :call FilterJournal("<args>")  
 
 " call with arguments next, wait, 
 " bugfix: command should work
@@ -323,6 +381,7 @@ function! ToDo( type )
 		call SimpleTodo()
 	elseif a:type == "cancel"
 		:s/@todo\%(-\w\+\)* /@canceled / 
+		exe 'normal! A' . ' # ' . strftime('%Y-%m-%d')
 	elseif a:type == "postponed"
 		:s/@todo\%(-\w\+\)* /@postponed / 
 	elseif a:type == "next"
@@ -333,6 +392,7 @@ function! ToDo( type )
 		:s/@todo\%(-\w\+\)* /@delegated / 
 	elseif a:type == "past"
 		:s/@todo\%(-\w\+\)* /@past / 
+		exe 'normal! A' . ' # ' . strftime('%Y-%m-%d')
 	endif
 	:w
 endfunction
@@ -350,3 +410,46 @@ function! ToggleTextWrap()
 endfunction
 " F10: Highlight too long lines
 map<F10> :call ToggleTextWrap()<CR>
+
+" Doesn't work because of gh#vim/vim#4738
+" let g:netrw_browsex_viewer='setsid osurl'
+let g:netrw_nogx=1
+
+" This is just temporary workaround until the above issue is truly
+" resolved.
+" https://github.com/vim/vim/issues/4738#issuecomment-830820565
+" https://bugzilla.suse.com/show_bug.cgi?id=1173583
+" (https://bugzilla.suse.com/show_bug.cgi?id=1173583)
+" gh#vim/vim#4738
+function! OpenURLUnderCursor()
+  let s:uri = expand('<cfile>')
+  echom "s:uri = " . s:uri
+  if s:uri != ''
+	  " !start does not work, so I use my shortcut o (~/bin/o.cmd)
+    "silent exec "!o '".s:uri."'"
+    silent exec "!o ".s:uri
+    :redraw!
+  endif
+endfunction
+nnoremap gx :call OpenURLUnderCursor()<CR>
+
+function! TranspondToCSVLine()
+	exe "%s/$/,/g"
+	exe "%j"
+	exe "s/,$//"
+endfunction
+command! Transpondtocsvline :call TranspondToCSVLine()
+
+function! Today_log()
+    exec ":e ~/documents/logs/" . strftime("%Y%m%d") . "-dailynotes.txt"
+endfunction
+command! TodayLog :call Today_log()
+
+" Format text E-Mail conform
+" see: https://vim.fandom.com/wiki/Fix_email_quotations_with_long_lines
+" see: https://incenp.org/notes/2020/format-flowed-neomutt-vim.html
+function! Domail()
+	set tw=72
+	exec 'normal! gqip'
+endfunction 
+command! Domail call Domail()

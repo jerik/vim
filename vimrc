@@ -20,14 +20,14 @@ let mapleader = '-'
 "	Kein piepen
 set	noerrorbells
   
-"	Globale einstellungen fÃ¼r Tabstop und shiftwidth
+"	Globale einstellungen für Tabstop und shiftwidth
 set	tabstop=4
 set sw=4
 
 "	Visuelles Klingeln anstat normales piepen
 set visualbell
 
-"	Automatisches einrÃ¼cken 
+"	Automatisches einrücken 
 set autoindent
  
 "	autowrite: Automatically save modifications to files
@@ -52,7 +52,12 @@ set hidden
 set nohlsearch
 
 "	ignorecase:  ignore the case in search patterns?  NO!
-set noignorecase
+" set noignorecase
+set ignorecase
+" if search with lowercase the it will be searched with noignorecase
+set smartcase
+
+
 
 "	Color of the search
 "	GUI
@@ -145,7 +150,7 @@ endif
 
 " better colorschema"
 "color jerik
-colorscheme fruchtig
+" colorscheme fruchtig  "# auskommentiert, wirft gerade einen fehler beim neuaufsetzen
 
 " Fullscreen when opening vim # for winwos
 " http://unix.stackexchange.com/questions/40047/vim-script-check-running-platform
@@ -170,7 +175,7 @@ endif
 "set gfn=DejaVu_Sans_Mono:h11:cANSI @todo jerik should be a font that works on OSX/Linux
 
 " 	Projects notes mit neuer Syntax versehen
-au BufRead,BufNewFile *.log set filetype=plog 
+au BufRead,BufNewFile *.log set filetype=plog fo-=t
 
 
 " 	jerik 20141014
@@ -204,7 +209,7 @@ filetype plugin indent on     " Required!
 " @todo vimfiles should be a variable which is .vim or vimfiles, based on the OS
 " To install run :PlugInstall
 " To remove, update vimrc, :so vimrc, :PlugClean
-call plug#begin('~/.vim/plugged')
+call plug#begin('~/vimfiles/plugged')
 ""Plug 'junegunn/seoul256.vim'
 ""Plug 'junegunn/goyo.vim'
 ""Plug 'junegunn/limelight.vim'
@@ -214,21 +219,32 @@ call plug#begin('~/.vim/plugged')
 "Plug 'tomtom/tlib_vim' "# not sure for which use case it is
 "Plug 'MarcWeber/vim-addon-mw-utils' "# not sure for which use case it is
 "Plug 'garbas/vim-snipmate'
-"Plug 'honza/vim-snippets'
 Plug 'kien/ctrlp.vim'
-Plug 'davidhalter/jedi-vim'
-Plug 'ervandew/supertab'
-Plug 'Townk/vim-autoclose'
-Plug 'nvie/vim-flake8'
-Plug 'tpope/vim-commentary'
+"	Plug 'davidhalter/jedi-vim'
+"	Plug 'ervandew/supertab'
+"	Plug 'Townk/vim-autoclose'
+"	Plug 'nvie/vim-flake8'
+"	Plug 'tpope/vim-commentary'
+"	Plug 'SirVer/ultisnips' | Plug 'honza/vim-snippets'
 "Plug 'krisajenkins/vim-pipe' "# 2019-10-01 not usefull for python"
 ""Plug 'tpope/vim-fugitive'  "# 2019-10-01 not working, get errors, cannot execute :Git"
 call plug#end()
 
+
+" UltiSnips configurataion 
+" see https://www.youtube.com/watch?v=WeppptWfV-0 for some examples
+" Trigger configuration. You need to change this to something other than <tab>
+" if you use one of the following:
+" " - https://github.com/Valloric/YouCompleteMe
+" " - https://github.com/nvim-lua/completion-nvim
+let g:UltiSnipsExpandTrigger="<tab>"
+let g:UltiSnipsJumpForwardTrigger="<c-b>"
+let g:UltiSnipsJumpBackwardTrigger="<c-z>"
+
 " TODO @todo vim-airline # Needs the powerline fonts, installed. Does not work out of the box
 
 " 20191022 to get jedi-vim to run 
-set pythonthreedll=python38.dll
+" set pythonthreedll=python38.dll
 
 " Nerdtree like setup of netrw
 " https://shapeshed.com/vim-netrw/
