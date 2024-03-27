@@ -433,12 +433,12 @@ function! OpenURLUnderCursor()
 endfunction
 nnoremap gx :call OpenURLUnderCursor()<CR>
 
-function! TranspondToCSVLine()
+function! TransposeToCSVLine()
 	exe "%s/$/,/g"
 	exe "%j"
 	exe "s/,$//"
 endfunction
-command! Transpondtocsvline :call TranspondToCSVLine()
+command! Transposetocsvline :call TransposeToCSVLine()
 
 function! Today_log()
     exec ":e ~/documents/logs/" . strftime("%Y%m%d") . "-dailynotes.txt"
@@ -453,3 +453,78 @@ function! Domail()
 	exec 'normal! gqip'
 endfunction 
 command! Domail call Domail()
+
+function! SearchTodos(keyword)
+	:echo g:tempfile
+	:exe 'e '. g:tempfile
+	" delte allexisting lines
+	:1,$d
+	:exe 'r ' . g:journal
+	:silent v/^@todo/d
+	:silent exe 'v/' a:keyword '/d'
+	:g/^/m0
+	:w
+	:exe 'syn match String "' . a:keyword . '"'
+	:set cul
+endfunction
+command! -nargs=1 Todo call SearchTodos(<f-args>)
+
+" Alternativ, siehe auch https://stackoverflow.com/a/48536425 
+" :LogiPattern "@bookmark" & "pattern" 
+" :v//d_
+
+" @todo OPTIMIZE with :redir
+" https://vim.fandom.com/wiki/Use_filter_commands_to_process_text
+" Buggy currently not all search pattern will be found. E.g. search for
+" 'permission' will not show the bookmark for Vertreterberechtigungen
+function! SearchBookmarks(keyword)
+	:echo g:tempfile
+	:exe 'e '. g:tempfile
+	" delte allexisting lines
+	:1,$d
+	:exe 'r ' . g:journal
+	:silent v/^@bookmark/d
+	:silent exe 'v/' a:keyword '/d'
+	:g/^/m0
+	:w
+	:exe 'syn match String "' . a:keyword . '"'
+	:set cul
+endfunction
+command! -nargs=1 Bm call SearchBookmarks(<f-args>)
+
+" https://vim.fandom.com/wiki/Redirect_g_search_output
+command! -nargs=? Filter let @a='' | execute 'g/<args>/y A' | new | setlocal bt=nofile | put! a
+
+" change guifont
+" Standard here: guifont=Consolas:h10:cANSI
+" https://vim.fandom.com/wiki/Change_font
+function! GuiFontSize( flag )
+	let guifontnow="Consolas:h10:cANSI"
+	if a:flag == "up"
+		let guifontnow="Consolas:h16:cANSI"
+	elseif a:flag == "big"
+		let guifontnow="Consolas:h20:cANSI"
+	endif
+
+	:exe 'set guifont=' . guifontnow 
+endfunction
+command! Fup :call GuiFontSize('up')
+command! Fbi :call GuiFontSize('big')
+command! Fdo :call GuiFontSize('down')
+
+" create an importfile for zob-berechtigungen 
+" Format: 
+" 	+4977060 - [ profil.ad.salesforce.pilot ]
+" Assuming each line holds only the vb-nummer
+function SFrollout()
+	:%s/$/ - [ profil.ad.salesforce.pilot ]/g
+	:%s/^/+/g
+endfunction
+command! SFro :call SFrollout()
+
+function! MkHotstrinsIni()
+ exe 'silent !/Users/u130429/bin/mk-hotstrings-ini.cmd'
+ echom "PRESS Win + alt + A to reload Hotstring"
+ x
+endfunction
+command! Mhot :call MkHotstrinsIni()

@@ -1,6 +1,6 @@
 *jk-scripting-help* *jerik*
 
-Tipps fï¿½rs vim scripting. Zur bessren konfiguration.
+Tipps fürs vim scripting. Zur bessren konfiguration.
 
 Abbreviations												*jk-abbr* 
 -----------------------------------------------------------------------------
@@ -31,7 +31,7 @@ Hilfetext erstellt habe. (Sollte defaultmï¿½ssig immer so sein)
 	:helptags ~/.vim/doc								|add-local-help|
 
 
-Funktion ausfï¿½hrbar machen									*jk-add-function*
+Funktion ausführbar machen									*jk-add-function*
 -----------------------------------------------------------------------------
 Um eine Funktion ausfï¿½hrbar zu machen ï¿½ber den Commandline-Modus, muss man
 die Funktion mit |command| registrieren.
@@ -221,7 +221,13 @@ anstelle von v
 	vi'			# bei ' ( einfaches Gï¿½nsefï¿½sschen )
 
 
-Spring innerhalb von Quellcode					*jk-select*
+Zählen von markiertem Text 						  					*jk-select*
+-----------------------------------------------------------------------------
+
+	g + C-g		Zeigt in der satuszeile an wieviel man markiert hat
+
+
+Spring innerhalb von Quellcode					*jk-jump*
 -----------------------------------------------------------------------------
 Innerhlab vom Quellcode gibt es sprungfunktionen zum start/ende von Klammern
 oder zum start einer Funktion:
@@ -286,6 +292,21 @@ Damit erhält man bei jedem foo eine Frage was damit zu tun ist: y(es), n(o)
 
 	%s/foo/bar/gc
 
+search replace escape things 							*jk-replace-escape*
+-----------------------------------------------------------------------------
+
+Um in der suche nach frontslash (/) einfach zu suchen, nimmt man die
+rückwärtssuche anstatt die vorwärtssuche 
+
+	?https://foo.com/
+
+Das ersetzten erlaubt auch andere character als delimiter als den frontslash (/) 
+beim kommando zu verwenden
+
+	:%s,^,https://foo.com/,g
+
+Siehe auch
+https://vim.fandom.com/wiki/Searching_for_expressions_which_include_slashes
 
 Regex 										 *jk-regex*
 -----------------------------------------------------------------------------

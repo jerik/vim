@@ -33,6 +33,7 @@ syn match   vorschlag	"^.leitlinie"
 syn match   errorlver   "^!!.*"
 syn match   cancel   	"^??.*"
 syn match   postponed  	"^::.*"
+syn match   correct  	"^./.*"
 
 ""syn match   embraced  "\[[^\]]*\]" contains=ip,time
 syn match   errorlv   "\[error\]\|\[warn\]\|\[notice\]"
@@ -40,6 +41,10 @@ syn match   errorlver "\[error\]"
 syn match   time      contained "[^0-9a-z]\([0-9]\{2}:\)\{2}[0-9]\{2}[^0-9a-z]" 
 syn match   ip        contained "[^0-9a-z]\([0-9]\{1,3}\.\)\{3}[0-9]\{1,3}[^0-9a-z]"
 syn match   refer     "referer: http://.*"
+
+" create color
+" hi GrassGreen guifg=#00aa00 guibg=#006600
+hi GrassGreen guifg=#00aa00 
 
 if version >= 508 || !exists("did_apachelogs_syntax_inits")
   if version < 508
@@ -62,6 +67,7 @@ if version >= 508 || !exists("did_apachelogs_syntax_inits")
   HiLink past  		Special
   HiLink cancel  	Special
   HiLink postponed  Folded
+  HiLink correct 	GrassGreen
   HiLink todo   	Todo
   HiLink back   	Type
   HiLink vorschlag	String

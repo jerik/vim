@@ -1,4 +1,4 @@
-﻿"	VIM Konfiguration Datei
+"	VIM Konfiguration Datei
 "	jerik
 
 "	Villeicht interessant:
@@ -213,6 +213,8 @@ call plug#begin('~/vimfiles/plugged')
 ""Plug 'junegunn/seoul256.vim'
 ""Plug 'junegunn/goyo.vim'
 ""Plug 'junegunn/limelight.vim'
+Plug 'junegunn/fzf', { 'do': { -> fzf#install() } }
+Plug 'junegunn/fzf.vim'
 "Plug 'jelera/vim-javascript-syntax'
 "Plug 'Raimondi/delimitMate'
 "Plug 'https://github.com/garbas/vim-snipmate.git'
@@ -265,3 +267,13 @@ let g:netrw_winsize = 25
 "  	autocmd!
 "	autocmd VimEnter * :Vexplore
 "augroup END
+
+" remove menu-bar and tool-bar
+" https://stackoverflow.com/a/13525565/1933185
+" to switch it on again, use 
+" 	set guioptions +=m
+" remove menu-bar
+set guioptions -=m
+" remove tool-bar 
+set guioptions -=T
+
