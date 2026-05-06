@@ -52,6 +52,8 @@ function! MyVimFiles( command )
 		let s:file = "/doc/jerik.txt"
 	elseif a:command == "sandbox"
 		let s:file = "/plugin/sandbox.vim"
+	elseif a:command == "dvag"
+		let s:file = "/plugin/dvag.vim"
 	endif
 	echo s:file
     ""exec ":e $HOME/" . s:vimfolder . s:file
@@ -75,6 +77,7 @@ endfunction
 command! Sandbox call MyVimFiles( "sandbox" )
 command! Tweak call MyVimFiles( "tweak" )
 command! Myhelp call MyVimFiles( "myhelp" )
+command! Dweak call MyVimFiles( "dvag" )
 
 "imap ;; <ESC>:normal A;<CR>:w<CR>
 "nmap ;; <ESC>:normal A;<CR>:w<CR>
@@ -198,10 +201,12 @@ nmap ,f <ESC>:call FindCurrentLine()<CR>
 
 if has( "win32" )
 	:let g:tempfile = "~/AppData/Local/Temp/Journal-VIC777C.tmp"
-	:let g:journal="~/documents/logs/Journal.log"
+	:let g:journal="~/Documents/logs/Journal.log"
+	" :let g:journal="C:/Users/u130429/OneDrive - Deutsche Vermögensberatung AG/Dokumente/logs/Journal.log"
 endif
 
-nmap ,j <ESC>:exe 'e ' . g:journal<CR>
+" öffnen journal mit cursor auf der lezten Zeile
+nmap ,j <ESC>:exe 'e + ' . g:journal<CR>
 
 function! FilterTodo(pattern)
 " http://stackoverflow.com/a/26214054/1933185
@@ -523,8 +528,87 @@ endfunction
 command! SFro :call SFrollout()
 
 function! MkHotstrinsIni()
- exe 'silent !/Users/u130429/bin/mk-hotstrings-ini.cmd'
- echom "PRESS Win + alt + A to reload Hotstring"
+ :exe 'set fenc=latin1'
+ :w
+ :exe 'silent !/Users/u130429/bin/mk-hotstrings-ini.cmd'
+ :echom "PRESS Win + alt + A to reload Hotstring"
  x
 endfunction
 command! Mhot :call MkHotstrinsIni()
+
+
+" F2 toggelt Quickfix-Fenster
+" Drückst du 'F2', prüft die Funktion:
+" - Ist ein Quickfix-Fenster offen? -> es wird geschlossen
+" - Ist keines offen? -> `:copen` wird ausgeführt
+" Funktioniert in jedem normalen Vim/Nvim ohne Plugins.
+nnoremap <F2> :call ToggleQuickfix()<CR>
+
+function! ToggleQuickfix()
+  " Prüfen, ob ein Quickfix-Fenster offen ist
+  for win in range(1, winnr('$'))
+    if getwinvar(win, '&buftype') ==# 'quickfix'
+      cclose
+      return
+    endif
+  endfor
+  copen
+endfunction
+
+" ---- Project root finder (Git / Mercurial / SVN / etc. + fallback markers) ----
+function! s:FindProjectRoot(startdir) abort
+  " Suche nach typischen Root-Markern. Reihenfolge ist Absicht.
+  let l:markers = ['.git', '.hg', '.svn', '.project', 'pyproject.toml', 'package.json', 'Makefile']
+
+  for l:m in l:markers
+    " finddir/findfile suchen aufwärts, wenn man mit ';' endet
+    if l:m[0] ==# '.'
+      let l:d = finddir(l:m, a:startdir . ';')
+      if !empty(l:d)
+        return fnamemodify(l:d, ':p:h')   " Ordner, der den Marker enthält
+      endif
+    else
+      let l:f = findfile(l:m, a:startdir . ';')
+      if !empty(l:f)
+        return fnamemodify(l:f, ':p:h')
+      endif
+    endif
+  endfor
+
+  " Fallback: kein Root gefunden -> Startdir nehmen
+  return fnamemodify(a:startdir, ':p')
+endfunction
+
+" ---- Toggle: file directory <-> project root (window-local via :lcd) ----
+function! CdfileToggle() abort
+  " Wenn kein Dateiname (z.B. [No Name]), nichts tun
+  if expand('%') ==# ''
+    echo "Keine Datei im aktuellen Buffer."
+    return
+  endif
+
+  let l:filedir = expand('%:p:h')
+  let l:rootdir = s:FindProjectRoot(l:filedir)
+
+  " Wir merken uns je Fenster (w:) den Toggle-Status
+  if !exists('w:cdfile_toggle_state')
+    let w:cdfile_toggle_state = 0
+  endif
+
+  " 0 -> in filedir, 1 -> in rootdir
+  if w:cdfile_toggle_state ==# 0
+    execute 'lcd ' . fnameescape(l:filedir)
+    let w:cdfile_toggle_state = 1
+    echo 'cwd (window) -> filedir: ' . getcwd()
+  else
+    execute 'lcd ' . fnameescape(l:rootdir)
+    let w:cdfile_toggle_state = 0
+    echo 'cwd (window) -> project root: ' . getcwd()
+  endif
+endfunction
+
+command! Cdfile call CdfileToggle()
+
+" F3 als Toggle
+nnoremap <F3> :Cdfile<CR>
+

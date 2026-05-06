@@ -20,14 +20,14 @@ let mapleader = '-'
 "	Kein piepen
 set	noerrorbells
   
-"	Globale einstellungen für Tabstop und shiftwidth
+"	Globale einstellungen fÃ¼r Tabstop und shiftwidth
 set	tabstop=4
 set sw=4
 
 "	Visuelles Klingeln anstat normales piepen
 set visualbell
 
-"	Automatisches einrücken 
+"	Automatisches einrÃ¼cken 
 set autoindent
  
 "	autowrite: Automatically save modifications to files
@@ -54,8 +54,12 @@ set nohlsearch
 "	ignorecase:  ignore the case in search patterns?  NO!
 " set noignorecase
 set ignorecase
+
 " if search with lowercase the it will be searched with noignorecase
 set smartcase
+
+" set ruler 
+set cul
 
 
 
@@ -96,6 +100,12 @@ set showmode
 
 " 2016-12-19 http://stackoverflow.com/questions/41186370/vim-displays-content-of-file-with-signs
 :set encoding=utf-8
+" 2026-01-19 Problem mit vim Plug: Invalid URI: Parameterformat falsch - 850 = Codepage 850
+" https://stackoverflow.com/questions/8121609/vims-encoding-options
+" https://stackoverflow.com/questions/56344115/how-do-i-make-my-plugins-work-with-set-encoding-utf-8-in-vim-run-from-window
+" hilft bisher nicht:
+:set fenc=utf-8
+:set termencoding=utf-8
 
 "	splitbelow:  Create new window below current one.
 set splitbelow
@@ -132,7 +142,7 @@ filetype plugin on
 "	Swapfiles nicht ins gleich verzeichnis schreiben, sondern in ein spezielles
 if has( "win32" )
 	"set dir=C:\swps
-	set dir=C:\devel\swps "work
+	set dir=C:\Users\u130429\AppData\Local\Temp "work
 	set gfn=Consolas:h10:cANSI " # @todo jerik should be a font that works on OSX/Linux
 	cd $USERPROFILE
 " Fullscreen when opening vim # for winwos
@@ -199,7 +209,8 @@ function! Rehash()
 	":so $HOME/vimfiles/plugin/sandbox.vim
 	exec ":so " . MyVimFolder() . "/plugin/tweak.vim"
 	exec ":so " . MyVimFolder() . "/plugin/sandbox.vim"
-	echom "Reloaded tweak.vim, sandbox.vim"
+	exec ":so " . MyVimFolder() . "/plugin/dvag.vim"
+	echom "Reloaded tweak.vim, sandbox.vim, dvag.vim"
 endfunction
 command! Rehash call Rehash()
 
@@ -227,9 +238,10 @@ Plug 'kien/ctrlp.vim'
 "	Plug 'Townk/vim-autoclose'
 "	Plug 'nvie/vim-flake8'
 "	Plug 'tpope/vim-commentary'
-"	Plug 'SirVer/ultisnips' | Plug 'honza/vim-snippets'
+Plug 'SirVer/ultisnips' | Plug 'honza/vim-snippets'
 "Plug 'krisajenkins/vim-pipe' "# 2019-10-01 not usefull for python"
-""Plug 'tpope/vim-fugitive'  "# 2019-10-01 not working, get errors, cannot execute :Git"
+"Plug 'tpope/vim-fugitive'  "# 2019-10-01 not working, get errors, cannot execute :Git"
+Plug 'jerik/mindbox'
 call plug#end()
 
 
@@ -277,3 +289,5 @@ set guioptions -=m
 " remove tool-bar 
 set guioptions -=T
 
+" Einstellungen fÃ¼r mindbox
+let g:mindbox_directory = 'C:\Users\u130429\Documents\logs\mindboxes'
