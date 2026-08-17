@@ -530,7 +530,7 @@ command! SFro :call SFrollout()
 function! MkHotstrinsIni()
  :exe 'set fenc=latin1'
  :w
- :exe 'silent !/Users/u130429/bin/mk-hotstrings-ini.cmd'
+ :exe 'silent !/Develop/bin/mk-hotstrings-ini.cmd'
  :echom "PRESS Win + alt + A to reload Hotstring"
  x
 endfunction
@@ -612,3 +612,15 @@ command! Cdfile call CdfileToggle()
 " F3 als Toggle
 nnoremap <F3> :Cdfile<CR>
 
+" open confluence  based on the 9++ digit ID Confluence Page
+" configured with dvag.atlassian.com
+function! s:OpenConfluencePages(text) abort
+  call system('pythonw "C:\Develop\bin\confluence_open.py"', a:text)
+endfunction
+
+" leader bekomme ich raus mit ':echo mapleader', aktuell 2026-08-11 = -
+" Aktuelle Zeile: gefundene Page-IDs als Confluence-Seiten öffnen
+nnoremap <leader>co :call <SID>OpenConfluencePages(getline('.'))<CR>
+
+" Visuelle Selektion: gefundene Page-IDs als Confluence-Seiten öffnen
+vnoremap <leader>co :<C-u>call <SID>OpenConfluencePages(join(getline("'<", "'>"), "\n"))<CR>

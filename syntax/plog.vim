@@ -41,10 +41,15 @@ syn match   errorlver "\[error\]"
 syn match   time      contained "[^0-9a-z]\([0-9]\{2}:\)\{2}[0-9]\{2}[^0-9a-z]" 
 syn match   ip        contained "[^0-9a-z]\([0-9]\{1,3}\.\)\{3}[0-9]\{1,3}[^0-9a-z]"
 syn match   refer     "referer: http://.*"
+syntax match plogLastInfo "^lastinfo:.*"
 
 " create color
 " hi GrassGreen guifg=#00aa00 guibg=#006600
 hi GrassGreen guifg=#00aa00 
+
+
+" Farben definieren
+highlight plogLastInfo guibg=#E6CCFF guifg=Black ctermbg=Magenta ctermfg=Black
 
 if version >= 508 || !exists("did_apachelogs_syntax_inits")
   if version < 508
